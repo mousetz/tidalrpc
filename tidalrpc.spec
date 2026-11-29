@@ -1,5 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+import os
+
 
 a = Analysis(
     ["main.py"],
@@ -17,10 +19,47 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=[
+        # Optional dependencies that are not used at runtime.
+        "numpy",
+        "PIL",
+        # Qt modules the application never imports.
+        "PySide6.QtPdf",
+        "PySide6.QtPdfWidgets",
+        "PySide6.QtQuick",
+        "PySide6.QtQuickWidgets",
+        "PySide6.QtQml",
+        "PySide6.QtSvg",
+        "PySide6.QtSvgWidgets",
+        "PySide6.QtVirtualKeyboard",
+    ],
     noarchive=False,
     optimize=0,
 )
+
+# Qt ships a software OpenGL fallback and extra modules/plugins that this
+# widget-only application does not use. Drop them to keep the executable small.
+_EXCLUDED_BINARIES = {
+    "opengl32sw.dll",
+    "qt6quick.dll",
+    "qt6pdf.dll",
+    "qt6qml.dll",
+    "qt6qmlmodels.dll",
+    "qt6qmlmeta.dll",
+    "qt6qmlworkerscript.dll",
+    "qt6svg.dll",
+    "qt6virtualkeyboard.dll",
+    "qpdf.dll",
+    "qsvg.dll",
+    "qsvgicon.dll",
+    "qtvirtualkeyboardplugin.dll",
+}
+a.binaries = [
+    entry
+    for entry in a.binaries
+    if os.path.basename(entry[0]).lower() not in _EXCLUDED_BINARIES
+]
+
 pyz = PYZ(a.pure)
 
 exe = EXE(

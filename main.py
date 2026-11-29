@@ -345,7 +345,7 @@ class PlaybackWorker(QObject):
             return fallback
         try:
             segments = split_window_title(title)
-            query = segments[0] if segments else title
+            query = " ".join(segments) if segments else title
             results = self.session.search(
                 query,
                 models=[tidalapi.media.Track],
@@ -415,11 +415,17 @@ class PlaybackWorker(QObject):
         )
         if start_override is None and signature == self.previous_rpc_signature:
             return
-        if self.previous_rpc_signature is not None and signature != self.previous_rpc_signature:
+        if signature != self.previous_rpc_signature:
             self._last_smtc_position = None
             self._last_smtc_time = 0.0
         now = int(time.time())
-        start = start_override if start_override is not None else now
+        if start_override is not None:
+            start = start_override
+        else:
+            # Resume after a pause (or a fresh track) with the real playback
+            # position instead of restarting the Discord timer at 0:00.
+            smtc = self._get_smtc_position()
+            start = now - int(smtc[0]) if smtc else now
         payload = {
             "activity_type": pypresence.ActivityType.LISTENING,
             "details": str(track["title"])[:128],
