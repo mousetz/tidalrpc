@@ -22,6 +22,7 @@ from app_settings import (
     migrate_legacy_session,
     session_path,
 )
+import discord_ipc
 from ui import create_window, show_error, update_window
 import windows_startup
 
@@ -31,6 +32,8 @@ POLL_INTERVAL_MS = 2000
 SEARCH_LIMIT = 10
 _TITLE_SEPARATOR = re.compile(r"\s+[-–—·]\s+")
 logger = logging.getLogger(__name__)
+
+discord_ipc.install()
 
 
 def normalize_search_text(text):
